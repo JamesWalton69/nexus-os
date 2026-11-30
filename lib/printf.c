@@ -86,9 +86,14 @@ int kvprintf(printf_emit_fn emit, void *ctx, const char *fmt, va_list ap) {
             fmt++;
         }
 
-        /* skip length modifiers (we handle all integer widths identically) */
+        /* skip length modifiers; remember "long" for vararg width */
+        bool is_long = false;
         while (*fmt == 'l' || *fmt == 'z' || *fmt == 'h' || *fmt == 'j' ||
-               *fmt == 't' || *fmt == 'L') fmt++;
+               *fmt == 't' || *fmt == 'L') {
+            if (*fmt == 'l' || *fmt == 'z' || *fmt == 'j' || *fmt == 't')
+                is_long = true;
+            fmt++;
+        }
 
         int negative = 0;
         uint64_t uval = 0;
@@ -110,30 +115,36 @@ int kvprintf(printf_emit_fn emit, void *ctx, const char *fmt, va_list ap) {
             continue;
         }
         case 'd': case 'i': {
-            int64_t v = va_arg(ap, int64_t);
-            negative = (v < 0);
-            uval = negative ? (uint64_t)(-v) : (uint64_t)v;
+            if (is_long) {
+                int64_t v = va_arg(ap, int64_t);
+                negative = (v < 0);
+                uval = negative ? (uint64_t)(-v) : (uint64_t)v;
+            } else {
+                int v = va_arg(ap, int);
+                negative = (v < 0);
+                uval = negative ? (uint64_t)(-(int64_t)v) : (uint64_t)v;
+            }
             is_signed = 1;
             break;
         }
         case 'u': {
-            uval = va_arg(ap, uint64_t);
+            uval = is_long ? va_arg(ap, uint64_t) : va_arg(ap, unsigned int);
             break;
         }
         case 'x': case 'X': {
-            uval = va_arg(ap, uint64_t);
+            uval = is_long ? va_arg(ap, uint64_t) : va_arg(ap, unsigned int);
             emit_number(&s, uval, 16, (*fmt == 'X'), width, zero_pad, alt, 0);
             fmt++;
             continue;
         }
         case 'o': {
-            uval = va_arg(ap, uint64_t);
+            uval = is_long ? va_arg(ap, uint64_t) : va_arg(ap, unsigned int);
             emit_number(&s, uval, 8, false, width, zero_pad, alt, 0);
             fmt++;
             continue;
         }
         case 'b': {
-            uval = va_arg(ap, uint64_t);
+            uval = is_long ? va_arg(ap, uint64_t) : va_arg(ap, unsigned int);
             emit_number(&s, uval, 2, false, width, zero_pad, alt, 0);
             fmt++;
             continue;

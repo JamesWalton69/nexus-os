@@ -25,12 +25,14 @@ Progress:
 | PS/2 mouse | ✅ |
 | Serial console (COM1) | ✅ |
 | Framebuffer console | ✅ |
-| Scheduler (preemptive RR) | ⚠️ implemented, stress-test pending |
+| Scheduler + task creation | ⚠️ implemented, stress-test pending |
 | Syscall interface (int 0x80) | ✅ |
+| Ring-3 user tasks | ⚠️ implemented (`runuser`), not yet validated |
 | VFS + tarfs initramfs | ✅ |
 | tmpfs | ✅ |
 | GUI / window manager | ✅ |
-| Applications (terminal, sysinfo, file manager) | ✅ |
+| Applications (terminal, sysinfo, file manager, settings, editor) | ✅ |
+| Networking (e1000) | ⚠️ experimental; init+l link up, TX pending |
 
 ## Building
 

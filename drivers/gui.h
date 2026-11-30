@@ -27,6 +27,7 @@ typedef struct gui_window {
 } gui_window_t;
 
 void gui_init(void);
+void gui_set_wallpaper(uint32_t top, uint32_t bottom);
 gui_window_t *gui_window_create(const char *title, int x, int y, int w, int h,
                                 void *ctx, gui_draw_fn draw,
                                 gui_key_fn key, gui_mouse_fn mouse);

@@ -26,7 +26,7 @@ C_SOURCES := \
     kernel/main.c kernel/cpu.c kernel/gdt.c kernel/idt.c kernel/sched.c \
     mm/pmm.c mm/vmm.c mm/heap.c \
     drivers/serial.c drivers/fb.c drivers/pit.c drivers/keyboard.c drivers/mouse.c \
-    drivers/gui.c \
+    drivers/gui.c drivers/e1000.c \
     fs/vfs.c fs/initramfs.c \
     lib/string.c lib/printf.c \
     user/syscall.c user/shell.c user/desktop.c
@@ -34,7 +34,8 @@ C_SOURCES := \
 ASM_SOURCES := kernel/isr.S kernel/cpu_asm.S
 
 OBJS := $(patsubst %.c,$(BUILD)/%.o,$(C_SOURCES)) \
-        $(patsubst %.S,$(BUILD)/%.o,$(ASM_SOURCES))
+        $(patsubst %.S,$(BUILD)/%.o,$(ASM_SOURCES)) \
+        $(BUILD)/userprog.o
 
 .PHONY: all clean qemu iso test initrd_dir
 
@@ -47,6 +48,12 @@ $(BUILD)/%.o: %.c
 $(BUILD)/%.o: %.S
 	@cmd /c "if not exist $(subst /,\,$(dir $@)) mkdir $(subst /,\,$(dir $@))"
 	$(ASM) -f elf64 -o $@ $<
+
+$(BUILD)/userprog.o: user/prog.asm
+	@cmd /c "if not exist $(subst /,\,$(dir $@)) mkdir $(subst /,\,$(dir $@))"
+	$(ASM) -f bin -o $(BUILD)/userprog.bin $<
+	@python tools\mkbin_c.py $(BUILD)\userprog.bin $(BUILD)\userprog.c
+	$(CC) $(CFLAGS) -c $(BUILD)/userprog.c -o $@
 
 $(BUILD)/NEXUS.ELF: $(OBJS) boot/linker.ld
 	$(LD) $(LDFLAGS) -o $@ $(OBJS)
@@ -88,8 +95,15 @@ iso: $(BUILD)/NEXUS.ELF initrd/initrd.tar
 
 qemu: iso
 	$(TOOLCHAIN)/qemu-system-x86_64.exe -m 512M -cdrom nexus.iso \
-		-smp 1 -serial stdio -display none -no-reboot
+		-smp 1 -serial stdio -display none -no-reboot \
+		-device e1000,netdev=n0 -netdev user,id=n0
 
 qemu-sdl: iso
 	$(TOOLCHAIN)/qemu-system-x86_64.exe -m 512M -cdrom nexus.iso \
-		-smp 1 -serial stdio -display sdl
+		-smp 1 -serial stdio -display sdl \
+		-device e1000,netdev=n0 -netdev user,id=n0
+
+hosttest:
+	@cmd /c "if not exist build mkdir build"
+	clang -O0 -g -Ilib -o build/hosttest.exe tools/test_host.c lib/string.c lib/printf.c
+	build\hosttest.exe

@@ -12,7 +12,23 @@ static gui_window_t *focused = NULL;
 static bool left_down = false;
 static int mouse_x = 0, mouse_y = 0;
 
-static int desk_bg = 0x14203a;
+static int desk_bg_mode = 0;
+static uint32_t bg_top = 0x0d1220;
+static uint32_t bg_bottom = 0x1a2a52;
+
+static uint32_t color_lerp(uint32_t a, uint32_t b, int t, int scale) {
+    if (scale <= 0) return a;
+    uint32_t r = ((a >> 16) & 0xFF) + ((((b >> 16) & 0xFF) - ((a >> 16) & 0xFF)) * t) / scale;
+    uint32_t g = ((a >> 8) & 0xFF) + ((((b >> 8) & 0xFF) - ((a >> 8) & 0xFF)) * t) / scale;
+    uint32_t bl = (a & 0xFF) + (((b & 0xFF) - (a & 0xFF)) * t) / scale;
+    return (r << 16) | (g << 8) | bl;
+}
+
+void gui_set_wallpaper(uint32_t top, uint32_t bottom) {
+    bg_top = top;
+    bg_bottom = bottom;
+    gui_render();
+}
 
 void gui_init(void) {
     memset(windows, 0, sizeof(windows));
@@ -22,7 +38,7 @@ void gui_init(void) {
     int h = (int)fb_height();
     int w = (int)fb_width();
     for (int y = 0; y < h; y++) {
-        uint32_t c = 0x0d1220 + ((y * 0x2a) / h) * 0x010101;
+        uint32_t c = color_lerp(bg_top, bg_bottom, y, h);
         fb_fill_rect(0, y, w, 1, c);
     }
     /* taskbar */
@@ -107,7 +123,7 @@ void gui_render(void) {
         int h = (int)fb_height();
         int w = (int)fb_width();
         for (int y = 0; y < h; y++) {
-            uint32_t c = 0x0d1220 + ((y * 0x2a) / h) * 0x010101;
+            uint32_t c = color_lerp(bg_top, bg_bottom, y, h);
             fb_fill_rect(0, y, w, 1, c);
         }
         fb_fill_rect(0, h - GUI_TASKBAR_H, w, GUI_TASKBAR_H, 0x1c1c30);

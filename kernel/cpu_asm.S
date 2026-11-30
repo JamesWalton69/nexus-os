@@ -43,3 +43,8 @@ context_switch:
     pop rbx
     pop rbp
     ret
+
+; Enter ring 3: executed with a iretq frame on the kernel stack.
+global task_enter_user
+task_enter_user:
+    iretq

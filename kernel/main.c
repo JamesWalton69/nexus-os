@@ -90,6 +90,10 @@ void _start(void) {
     keyboard_init();
     mouse_init();
 
+    /* networking */
+    extern bool net_init(void);
+    net_init();
+
     /* scheduler + demo tasks */
     scheduler_init();
 
