@@ -1,7 +1,7 @@
 # TODO
 
-- [ ] Network: finish e1000 TX path (DMA completion under QEMU TCG), then
-      RX/ARP/ICMP verification; add checksum/tx debug.
+- [ ] Network: solve post-interrupt TX stall under QEMU TCG (TDH readback
+      corruption; likely emulator timing quirk) → then validate RX/ARP/ICMP.
 - [ ] Stress-test preemptive scheduler (run demo tasks concurrently with desktop).
 - [ ] Ring-3: exercise `runuser` + syscall paths; add a user-level test suite.
 - [ ] Settings persistence (wallpaper choice to tmpfs).

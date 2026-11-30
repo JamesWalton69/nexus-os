@@ -37,5 +37,11 @@ Input verified via QEMU monitor `sendkey` (terminal echo + command execution).
 ## Networking (experimental)
 - `e1000` PCI discovery, MMIO/I/O BAR handling, ring setup: device found,
   link UP, registers sane (CTRL/STATUS/RCTL/TCTL).
-- TX/RX DMA rings: descriptor status never completes under QEMU TCG in this
-  session — driver shell in place, packet path not yet proven. See TODO.
+- Fixed: kernel-image physical base now derived from Limine's Executable Address
+  feature (was assumed 0) — descriptor DMA writeback confirmed working
+  (status/DD observed).
+- TX: frames transmit successfully at boot (verified via QEMU filter-dump
+  pcap). Under this QEMU/TCG setup, later transmissions (after interrupts are
+  enabled) stall: TDH readback becomes garbage and no frames reach the wire.
+  Driver shell is complete; this timing/emulation issue remains the open item
+  (see TODO).

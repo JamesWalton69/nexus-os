@@ -8,6 +8,8 @@
 #include "cpu.h"
 
 uint64_t hhdm_offset = 0;
+uint64_t kernel_phys_base = 0;
+uint64_t kernel_virt_base = 0xffffffff80000000ULL;
 
 static uint64_t paging_root = 0;
 
@@ -17,7 +19,12 @@ static const uint64_t page_level_entries[4] = { 512, 512, 512, 512 };
 void vmm_init(void) {
     hhdm_offset = hhdm_request.response->offset;
     paging_root = read_cr3();
-    serial_printf("[vmm] hhdm offset=0x%llx root=0x%llx\n", hhdm_offset, paging_root);
+    if (executable_address_request.response) {
+        kernel_phys_base = executable_address_request.response->physical_base;
+        kernel_virt_base = executable_address_request.response->virtual_base;
+    }
+    serial_printf("[vmm] hhdm offset=0x%llx root=0x%llx kernel phys=0x%llx\n",
+                  hhdm_offset, paging_root, kernel_phys_base);
 }
 
 static uint64_t *get_table(uint64_t *entry_ptr, int alloc, int *was_alloc) {
@@ -147,6 +154,12 @@ void vmm_dump(uint64_t virt) {
 
 uint64_t vmm_phys_to_virt(uint64_t phys) {
     return phys + hhdm_offset;
+}
+
+uint64_t vmm_virt_to_phys(uint64_t virt) {
+    if (virt >= kernel_virt_base)
+        return virt - kernel_virt_base + kernel_phys_base;
+    return virt + hhdm_offset;
 }
 
 uint64_t vmm_alloc_page_in(uint64_t virt, uint64_t flags) {

@@ -89,8 +89,8 @@ static uint32_t rx_cur = 0;
 static uint32_t tx_cur = 0;
 static uint32_t tx_head = 0;
 
-/* static kernel arrays live at KERNEL_VMA_BASE; DMA needs physical */
-#define KPHYS(ptr) ((uint64_t)(ptr) - KERNEL_VMA_BASE)
+/* static kernel arrays live in the kernel image; DMA needs physical address */
+#define KPHYS(ptr) vmm_virt_to_phys((uint64_t)(ptr))
 
 static netif_t nif;
 static bool net_up = false;
@@ -228,13 +228,8 @@ bool net_init(void) {
 bool net_send(const uint8_t *pkt, uint16_t len) {
     if (!net_up || len > RX_BUF_SIZE) return false;
     uint32_t desc = tx_cur;
-    /* wait for descriptor to be consumed */
-    int tries = 1000000;
-    while (tries-- && (tx_descs[desc].status & 0x0F)) cpu_pause();
-    if (tries <= 0) {
-        nif.tx_dropped++;
-        return false;
-    }
+    if (len < 60) len = 60; /* ethernet minimum frame size */
+    memset(tx_buffers[desc], 0, len);
     memcpy(tx_buffers[desc], pkt, len);
     tx_descs[desc].length = len;
     tx_descs[desc].cmd = 0x0B; /* EOP | IFCS | RS */

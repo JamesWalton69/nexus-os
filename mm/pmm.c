@@ -4,6 +4,7 @@
 #include "serial.h"
 #include "limine.h"
 #include "requests.h"
+#include "vmm.h"
 
 #define FRAME_SIZE 4096ULL
 #define BITS_PER_WORD 64
@@ -88,8 +89,8 @@ void pmm_init(void) {
 
     /* reserve kernel image */
     extern char _kernel_start[], _kernel_end[];
-    uint64_t kern_start = ALIGN_DOWN((uint64_t)_kernel_start - KERNEL_VMA_BASE, FRAME_SIZE);
-    uint64_t kern_end = ALIGN_UP((uint64_t)_kernel_end - KERNEL_VMA_BASE, FRAME_SIZE);
+    uint64_t kern_start = ALIGN_DOWN(vmm_virt_to_phys((uint64_t)_kernel_start), FRAME_SIZE);
+    uint64_t kern_end = ALIGN_UP(vmm_virt_to_phys((uint64_t)_kernel_end), FRAME_SIZE);
     for (uint64_t f = frame_of(kern_start); f < frame_of(kern_end); f++) {
         if (!bitmap_test(f)) { bitmap_set(f); used_frames++; }
     }

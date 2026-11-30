@@ -19,10 +19,13 @@ Serial via `-serial file:serial.log`; screen via `screendump` + PNG.
     implemented (quantum handling fixed); not yet stress-validated end-to-end.
 
 ## Networking status
-- e1000: found via PCI (class 0x0200), MMIO BAR mapped, MAC derived, link UP
-  (STATUS.LU), RX/TX rings programmed, RCTL/TCTL enabled.
-- TX descriptor completion not observed (TDH/status remain 0) under QEMU TCG;
-  pcap filter captured 0 packets. Root cause not resolved this session.
+- e1000: found via PCI (class 0x0200), MMIO BAR mapped, MAC derived, link UP,
+  RX/TX rings programmed, RCTL/TCTL enabled.
+- Descriptor addresses fixed via Limine Executable Address physical base;
+  TX descriptor write-back confirmed (DD/status observed).
+- TX at boot: frames on the wire (verified with QEMU filter-dump pcap).
+- TX after interrupts enabled: stalls under QEMU TCG (TDH readback corrupt,
+  0 packets on wire). Open item — see TODO.
 
 ## Issue history (resolved)
 - Limine v12 config file is `limine.conf`.

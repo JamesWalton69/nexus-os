@@ -21,6 +21,7 @@ int vmm_map_large(uint64_t virt, uint64_t phys, uint64_t flags);
 int vmm_unmap_page(uint64_t virt);
 uint64_t vmm_translate(uint64_t virt);
 uint64_t vmm_phys_to_virt(uint64_t phys);
+uint64_t vmm_virt_to_phys(uint64_t virt);
 uint64_t vmm_alloc_page_in(uint64_t virt, uint64_t flags); /* alloc frame + map */
 
 extern uint64_t hhdm_offset;
