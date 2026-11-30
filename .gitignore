@@ -1,0 +1,9 @@
+build/
+iso_root/
+*.iso
+serial.log
+qemu*
+screen*.ppm
+screen*.png
+objdump.txt
+extract_test/

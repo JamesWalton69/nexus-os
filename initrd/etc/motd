@@ -1,0 +1,3 @@
+Welcome to NEXUS OS!
+This is the initramfs (tarfs).
+Try: ls, cat /etc/motd, meminfo, sysinfo, stest
