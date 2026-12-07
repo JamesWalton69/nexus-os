@@ -1,59 +1,66 @@
-# NEXUS OS — "NEXUS OS" (0.4.x)
+# NEXUS OS
 
-A real, independently developed, 64-bit x86 operating system built from scratch:
+**The 0.4.x kernel base that [OMNIVERSE OS](https://github.com/JamesWalton69/omniverse) grew
+out of — preserved for history.**
 
-- **Architecture**: x86_64
-- **Language**: C11 (clang) + x86-64 assembly (NASM)
-- **Bootloader**: Limine 12.11.3 (BIOS + UEFI)
-- **Toolchain**: clang 23 (`x86_64-none-elf`), lld, nasm, GNU make (mingw32-make)
-- **Emulator**: QEMU 11.1
+NEXUS is a small 64-bit x86 hobby operating system written from scratch: Limine boot, higher-half
+kernel, bitmap physical allocator, 4-level paging, kernel heap, PIT and PS/2 drivers, a
+cooperative scheduler with ring-3 support, `int 0x80` syscalls, a VFS with tarfs and tmpfs, and
+a graphical desktop with five applications.
 
-## Status: Phase 3–4 (bootable kernel + core OS)
+> **Archived lineage.** Active development moved to
+> [OMNIVERSE OS](https://github.com/JamesWalton69/omniverse), which was seeded from NEXUS 0.4.2
+> and added a FAT32 storage stack, a new JARVIS service layer and a capability broker. This
+> repository is kept as the ancestor; it is not receiving new work.
 
-Progress:
+## Status (0.4.2)
 
-| Area | Status |
+| Area | State |
 |---|---|
-| Limine boot handoff | ✅ boots to kernel entry |
-| GDT / TSS / IDT | ✅ |
-| CPU init (SSE, CPUID) | ✅ |
-| Physical memory manager (bitmap) | ✅ |
-| Virtual memory (4-level paging) | ✅ |
-| Kernel heap allocator | ✅ |
-| PIT timer (250 Hz) | ✅ |
-| PS/2 keyboard | ✅ |
-| PS/2 mouse | ✅ |
-| Serial console (COM1) | ✅ |
-| Framebuffer console | ✅ |
-| Scheduler + task creation | ⚠️ implemented, stress-test pending |
-| Syscall interface (int 0x80) | ✅ |
-| Ring-3 user tasks | ⚠️ implemented (`runuser`), not yet validated |
-| VFS + tarfs initramfs | ✅ |
-| tmpfs | ✅ |
-| GUI / window manager | ✅ |
-| Applications (terminal, sysinfo, file manager, settings, editor) | ✅ |
-| Networking (e1000) | ⚠️ experimental; init+l link up, TX pending |
+| Limine 12.11.3 boot (BIOS + UEFI) | Boots to desktop |
+| GDT / TSS / IDT, exceptions | Working |
+| Physical + virtual memory, heap | Working |
+| PIT 250 Hz, PS/2 keyboard + mouse | Working |
+| Serial console (COM1), framebuffer console | Working |
+| Scheduler + task creation | Implemented; preemption stress test pending |
+| Syscalls (`int 0x80`) | Working |
+| Ring-3 user tasks (`runuser`) | Implemented, lightly exercised |
+| VFS + tarfs initramfs + tmpfs | Working |
+| GUI + apps (terminal, sysinfo, files, settings, editor) | Working |
+| e1000 networking | Experimental — init and link-up work; TX validated at boot, later TX stalls |
+| Disk + filesystem | Not in this lineage — added in OMNIVERSE |
 
 ## Building
 
-```
-mingw32-make all      # build/ NEXUS.ELF
-mingw32-make iso      # nexus.iso (BIOS+UEFI bootable)
-mingw32-make qemu     # run in QEMU (headless, serial to stdout)
+Requires MSYS2 ucrt64 (`clang` with the `x86_64-none-elf` target, `ld.lld`, `nasm`,
+`mingw32-make`), QEMU and xorriso.
+
+```bash
+mingw32-make all    # build/NEXUS.ELF
+mingw32-make iso    # nexus.iso (BIOS + UEFI)
+mingw32-make qemu   # headless boot, serial to stdout
+mingw32-make clean
 ```
 
-Requires the ucrt64 toolchain (clang, lld, nasm, mingw32-make, qemu) and xorriso.
+Toolchain paths live at the top of the [`Makefile`](Makefile).
 
 ## Layout
 
 ```
-boot/       linker script, Limine config, limine.h, requests
+boot/       Limine config, linker script, limine requests
 kernel/     entry, cpu, gdt, idt, interrupts, scheduler
 mm/         pmm, vmm, heap
-drivers/    serial, framebuffer, pit, keyboard, mouse
+drivers/    serial, framebuffer, pit, keyboard, mouse, e1000
 fs/         vfs, initramfs (tar), tmpfs
 lib/        string, printf
-user/       syscalls, shell
-docs/       architecture + protocol notes
-tools/      mktar.py (initramfs builder), test_heap.c
+user/       syscalls, shell, desktop, apps
+docs/       architecture + Limine protocol notes
+tools/      mktar.py (initramfs builder), host test harness
 ```
+
+More detail in [`ARCHITECTURE.md`](ARCHITECTURE.md), [`BUILD_STATUS.md`](BUILD_STATUS.md),
+[`CHANGELOG.md`](CHANGELOG.md) and [`TODO.md`](TODO.md).
+
+## License
+
+[MIT](LICENSE) © 2026 Riddhiman Ghosh

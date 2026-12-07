@@ -1,9 +1,23 @@
+# Build artifacts
 build/
 iso_root/
 *.iso
+*.o
+*.elf
+*.ELF
+
+# QEMU / runtime artifacts
+disk.img
 serial.log
+*.ppm
 qemu*
 screen*.ppm
 screen*.png
 objdump.txt
 extract_test/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
